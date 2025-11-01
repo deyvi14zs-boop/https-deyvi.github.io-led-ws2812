@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control LED WS2812</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #0f172a;
+      color: white;
+      margin: 0;
+      padding: 2rem;
+    }
+    h1 {
+      color: #38bdf8;
+    }
+    #colorPicker {
+      width: 200px;
+      height: 200px;
+      border: none;
+      border-radius: 50%;
+      margin: 20px 0;
+      cursor: pointer;
+    }
+    #status {
+      margin-top: 10px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+<body>
+  <h1>💡 Control LED WS2812</h1>
+
+  <input type="color" id="colorPicker" value="#ff0000">
+  <p id="status">Conectando a MQTT...</p>
+
+  <script>
+    // ======== CONFIGURACIÓN MQTT ========
+    const broker = "wss://60239264bf3b45d59fd1c7a2a7def1e6.s1.eu.hivemq.cloud:8884/mqtt";
+    const options = {
+      username: "user1",      // 🔹 Tu usuario MQTT
+      password: "Dey123456789", // 🔹 Tu contraseña MQTT
+      reconnectPeriod: 3000,
+      connectTimeout: 5000
+    };
+    const topic = "esp32/led"; // 🔹 Tópico MQTT
+
+    // ======== CONEXIÓN ========
+    const client = mqtt.connect(broker, options);
+    const statusText = document.getElementById("status");
+    const picker = document.getElementById("colorPicker");
+
+    client.on("connect", () => {
+      statusText.textContent = "✅ Conectado a HiveMQ Cloud";
+      statusText.style.color = "#22c55e";
+    });
+
+    client.on("error", (err) => {
+      console.error("Error de conexión:", err);
+      statusText.textContent = "❌ Error de conexión MQTT";
+      statusText.style.color = "#ef4444";
+    });
+
+    // ======== ENVÍO DE COLOR ========
+    picker.addEventListener("input", () => {
+      const color = picker.value;
+      const message = JSON.stringify({
+        cmd: "color",
+        color: color
+      });
+      client.publish(topic, message);
+      console.log("📤 Enviado:", message);
+    });
+  </script>
+</body>
+</html>
